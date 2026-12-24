@@ -24,16 +24,6 @@ type ChatWithMembers struct {
 	Members []ChatMember `json:"members"`
 }
 
-// Message — сообщение; в списке чатов это last_message.
-type Message struct {
-	ID       int64      `json:"id"`
-	ChatID   int64      `json:"chat_id"`
-	UserID   int64      `json:"user_id"`
-	SentAt   time.Time  `json:"sent_at"`
-	EditedAt *time.Time `json:"edited_at"`
-	Text     string     `json:"text"`
-}
-
 // ChatListItem — элемент get /chats: чат, состав и последнее сообщение
 // (null, если сообщений нет).
 type ChatListItem struct {

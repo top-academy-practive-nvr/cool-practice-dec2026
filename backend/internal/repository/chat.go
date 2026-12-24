@@ -322,7 +322,7 @@ func (repository *ChatRepository) RemoveMember(ctx context.Context, chatID, user
 		return exceptions.ErrUserNotFound
 	}
 
-	if _, err := tx.Exec(ctx, deleteAbandonedPrivateChats); err != nil {
+	if err := CleanupPrivateChats(ctx, tx, []int64{chatID}); err != nil {
 		return fmt.Errorf("delete abandoned private chats: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -331,14 +331,6 @@ func (repository *ChatRepository) RemoveMember(ctx context.Context, chatID, user
 
 	return nil
 }
-
-// deleteAbandonedPrivateChats — «общее правило чистки» из docs/BASELINE.md
-// (раздел «связь "чаты + пользователи"»).
-const deleteAbandonedPrivateChats = `
-	DELETE FROM chats
-	WHERE type = 'private'
-	  AND (SELECT count(*) FROM chat_members WHERE chat_id = chats.id) < 2
-`
 
 // scanChat читает одну строку chats; отсутствие строки — ErrChatNotFound.
 func scanChat(row pgx.Row) (models.Chat, error) {
