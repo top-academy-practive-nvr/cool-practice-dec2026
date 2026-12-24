@@ -31,7 +31,7 @@ services:
   backend:
     build: ./backend
     ports:
-      - "3000:3000"
+      - "3033:3000"
     environment:
       DATABASE_URL: postgres://messenger:password@db:5432/messenger?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env to a random value of 32+ bytes, e.g. openssl rand -hex 32}
