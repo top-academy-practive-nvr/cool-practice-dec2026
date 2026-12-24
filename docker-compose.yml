@@ -9,6 +9,12 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+    # -h 127.0.0.1: the init script's socket-only server must not count as ready
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "messenger", "-d", "messenger"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   migrate:
     image: golang:1.27.0
@@ -19,7 +25,8 @@ services:
       DATABASE_URL: postgres://messenger:password@db:5432/messenger?sslmode=disable
     command: ["go", "run", "./cmd/migrate"]
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   backend:
     build: ./backend
@@ -29,7 +36,8 @@ services:
       DATABASE_URL: postgres://messenger:password@db:5432/messenger?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
     depends_on:
-      - migrate
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build: ./frontend
