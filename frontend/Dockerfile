@@ -1,4 +1,4 @@
-ARG NODE_VERSION=26.6.12-alpine
+ARG NODE_VERSION=26.12.1-alpine
 
 FROM node:${NODE_VERSION} AS dev
 
